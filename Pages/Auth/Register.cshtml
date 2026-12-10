@@ -1,0 +1,85 @@
+@page
+@model Sih1465Portal.Pages.Auth.RegisterModel
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-wrapper">
+  <div class="auth-box" style="max-width: 600px;">
+    <div style="text-align: center; margin-bottom: 20px;">
+      <span class="badge badge-blue" style="margin-bottom: 8px;">@ProjectMetadata.ProjectId Registration</span>
+      <h2 style="margin: 0 0 4px; color: var(--blue-950);">Register Portal Account</h2>
+      <p style="margin: 0; color: var(--text-muted); font-size: 0.88rem;">
+        Register an Institute to customize model curricula, or create a Demo Admin account.
+      </p>
+    </div>
+
+    <form method="post">
+      <div class="form-group">
+        <label for="registerRole">Account Role</label>
+        <select id="registerRole" name="Role" class="form-control">
+          <option value="institute" selected="@(Model.Role == "institute")">Institute / University Representative</option>
+          <option value="admin" selected="@(Model.Role == "admin")">Curriculum Administrator (Prototype Mode)</option>
+        </select>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="fullName">Full Name *</label>
+          <input type="text" id="fullName" name="FullName" value="@Model.FullName" class="form-control" placeholder="Dr. Priya Mehta" required />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Official Email *</label>
+          <input type="email" id="regEmail" name="Email" value="@Model.Email" class="form-control" placeholder="hod@college.edu.in" required />
+        </div>
+      </div>
+
+      <div id="instituteFields">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="instName">Institute Name *</label>
+            <input type="text" id="instName" name="InstituteName" value="@Model.InstituteName" class="form-control" data-inst-req placeholder="ABC Institute of Technology" />
+          </div>
+          <div class="form-group">
+            <label for="instCode">Institute Code (Demo ID) *</label>
+            <input type="text" id="instCode" name="InstituteCode" value="@Model.InstituteCode" class="form-control" data-inst-req placeholder="DEMO-INST-305" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" name="City" value="@Model.City" class="form-control" placeholder="Jaipur" />
+          </div>
+          <div class="form-group">
+            <label for="state">State</label>
+            <input type="text" id="state" name="State" value="@Model.State" class="form-control" placeholder="Rajasthan" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="affUni">Affiliated University</label>
+          <input type="text" id="affUni" name="AffiliatedUniversity" value="@Model.AffiliatedUniversity" class="form-control" placeholder="Rajasthan Technical University" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="regPass">Password (min 6 chars) *</label>
+          <input type="password" id="regPass" name="Password" class="form-control" minlength="6" required />
+        </div>
+        <div class="form-group">
+          <label for="regConfirm">Confirm Password *</label>
+          <input type="password" id="regConfirm" name="ConfirmPassword" class="form-control" minlength="6" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Create Account</button>
+    </form>
+
+    <p style="text-align: center; margin: 18px 0 0; font-size: 0.88rem; color: var(--text-muted);">
+      Already registered? <a href="/Auth/Login"><strong>Sign In Here</strong></a>
+    </p>
+  </div>
+</div>

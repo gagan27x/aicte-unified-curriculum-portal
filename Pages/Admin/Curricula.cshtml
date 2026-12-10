@@ -1,0 +1,170 @@
+@page
+@model Sih1465Portal.Pages.Admin.CurriculaModel
+@{
+    ViewData["Title"] = "Model Curricula";
+    ViewData["Heading"] = "Model Curricula Management";
+}
+
+<div class="card">
+  <div class="card-header"><h3>Create New Model Curriculum</h3></div>
+  <div class="card-body">
+    <form method="post" asp-page-handler="Create">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Course *</label>
+          <select name="course_id" class="form-control" data-course-select="createCurrBranch" required>
+            <option value="">-- Select Course --</option>
+            @foreach (var c in Model.Courses)
+            {
+              <option value="@c.Id">@c.Code — @c.Name</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Branch *</label>
+          <select name="branch_id" id="createCurrBranch" class="form-control" required>
+            <option value="">-- Select Branch --</option>
+            @foreach (var b in Model.Branches)
+            {
+              <option value="@b.Id">@b.Name (@b.Code)</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Academic Year *</label>
+          <input type="text" name="academic_year" class="form-control" value="2025-26" required />
+        </div>
+        <div class="form-group">
+          <label>Version</label>
+          <input type="text" name="version" class="form-control" value="1.0" required />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group" style="grid-column: span 2;">
+          <label>Curriculum Title *</label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. Sample Model Curriculum: B.Tech in Mechanical Engineering" required />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status" class="form-control">
+            <option value="Published">Published</option>
+            <option value="Draft">Draft</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Curriculum Overview</label>
+        <textarea name="overview" class="form-control" placeholder="Objectives, credit structure summary, and graduate attributes..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">+ Create Curriculum &amp; Add Subjects</button>
+    </form>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" class="form-control" placeholder="Search curricula..." value="@Model.q" />
+  <select name="course_id" class="form-control">
+    <option value="">All Courses</option>
+    @foreach (var c in Model.Courses)
+    {
+      <option value="@c.Id" selected="@(Model.course_id == c.Id)">@c.Code — @c.Name</option>
+    }
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  @if (!string.IsNullOrWhiteSpace(Model.q) || Model.course_id.HasValue)
+  {
+    <a href="/Admin/Curricula" class="btn btn-outline">Reset</a>
+  }
+</form>
+
+<div class="card">
+  <div class="card-header"><h3>All Model Curricula (@Model.Curricula.Count)</h3></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Course / Branch</th>
+          <th>Year &amp; Ver.</th>
+          <th>Subjects</th>
+          <th>Credits</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var mc in Model.Curricula)
+        {
+          <tr>
+            <td><strong>@mc.Title</strong></td>
+            <td><span class="badge badge-blue">@mc.CourseCode &bull; @mc.BranchCode</span></td>
+            <td>@mc.AcademicYear (v@mc.Version)</td>
+            <td>@mc.SubjectCount</td>
+            <td><strong>@mc.TotalCredits.ToString("F1")</strong></td>
+            <td><span class="badge @(mc.Status == "Published" ? "badge-green" : "badge-amber")">@mc.Status</span></td>
+            <td>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <a href="/Admin/ManageCurriculum/@mc.Id" class="btn btn-primary btn-sm">Subjects &amp; Semesters</a>
+                <a href="/curricula/@mc.Id/pdf" class="btn btn-outline btn-sm">PDF</a>
+                <button type="button" class="btn btn-outline btn-sm"
+                        onclick='openEditCurriculumModal(@mc.Id, @Html.Raw(JsonSerializer.Serialize(mc.Title)), @Html.Raw(JsonSerializer.Serialize(mc.AcademicYear)), @Html.Raw(JsonSerializer.Serialize(mc.Version)), @Html.Raw(JsonSerializer.Serialize(mc.Status)), @Html.Raw(JsonSerializer.Serialize(mc.Overview ?? "")))'>
+                  Edit
+                </button>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@mc.Id"
+                      onsubmit="return confirm('Delete this model curriculum and all its subjects?');" style="margin: 0;">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit Curriculum Modal -->
+<div class="modal-backdrop" id="editCurriculumModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3>Edit Model Curriculum</h3>
+      <button type="button" class="modal-close" data-close-modal>&times;</button>
+    </div>
+    <div class="modal-body">
+      <form method="post" asp-page-handler="Edit">
+        <input type="hidden" id="editCurrId" name="id" />
+        <div class="form-group">
+          <label>Curriculum Title *</label>
+          <input type="text" id="editCurrTitle" name="title" class="form-control" required />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Academic Year</label>
+            <input type="text" id="editCurrYear" name="academic_year" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Version</label>
+            <input type="text" id="editCurrVersion" name="version" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="editCurrStatus" name="status" class="form-control">
+              <option value="Published">Published</option>
+              <option value="Draft">Draft</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Overview</label>
+          <textarea id="editCurrOverview" name="overview" class="form-control"></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

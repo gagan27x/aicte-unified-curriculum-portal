@@ -1,0 +1,145 @@
+@page
+@model Sih1465Portal.Pages.Admin.BranchesModel
+@{
+    ViewData["Title"] = "Branch Management";
+    ViewData["Heading"] = "Branch Management";
+}
+
+<div class="card">
+  <div class="card-header"><h3>Add New Branch / Specialization</h3></div>
+  <div class="card-body">
+    <form method="post" asp-page-handler="Create">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Parent Course *</label>
+          <select name="course_id" class="form-control" required>
+            <option value="">-- Select Course --</option>
+            @foreach (var c in Model.Courses)
+            {
+              <option value="@c.Id">@c.Code — @c.Name</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Branch Code *</label>
+          <input type="text" name="code" class="form-control" placeholder="e.g. CSE, ECE, EEE, ME, CE" required />
+        </div>
+        <div class="form-group">
+          <label>Branch Name *</label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. Computer Science and Engineering" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" class="form-control" placeholder="Focus areas and core competencies..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">+ Add Branch</button>
+    </form>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" class="form-control" placeholder="Search branches by code or name..." value="@Model.q" />
+  <select name="course_id" class="form-control">
+    <option value="">All Courses</option>
+    @foreach (var c in Model.Courses)
+    {
+      <option value="@c.Id" selected="@(Model.course_id == c.Id)">@c.Code — @c.Name</option>
+    }
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  @if (!string.IsNullOrWhiteSpace(Model.q) || Model.course_id.HasValue)
+  {
+    <a href="/Admin/Branches" class="btn btn-outline">Reset</a>
+  }
+</form>
+
+<div class="card">
+  <div class="card-header"><h3>Academic Branches (@Model.Branches.Count)</h3></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Branch Code</th>
+          <th>Branch Name</th>
+          <th>Course</th>
+          <th>Curricula</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var b in Model.Branches)
+        {
+          <tr>
+            <td><strong>@b.Code</strong></td>
+            <td>
+              <strong>@b.Name</strong>
+              @if (!string.IsNullOrWhiteSpace(b.Description))
+              {
+                <div style="font-size: 0.78rem; color: var(--text-light); max-width: 380px;">
+                  @(b.Description.Length > 100 ? b.Description[..100] + "..." : b.Description)
+                </div>
+              }
+            </td>
+            <td><span class="badge badge-blue">@b.CourseCode</span></td>
+            <td>@b.CurriculumCount</td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn btn-outline btn-sm"
+                        onclick='openEditBranchModal(@b.Id, @b.CourseId, @Html.Raw(JsonSerializer.Serialize(b.Code)), @Html.Raw(JsonSerializer.Serialize(b.Name)), @Html.Raw(JsonSerializer.Serialize(b.Description ?? "")))'>
+                  Edit
+                </button>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@b.Id"
+                      onsubmit="return confirm('Delete this branch and its associated curricula?');" style="margin: 0;">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit Branch Modal -->
+<div class="modal-backdrop" id="editBranchModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3>Edit Branch</h3>
+      <button type="button" class="modal-close" data-close-modal>&times;</button>
+    </div>
+    <div class="modal-body">
+      <form method="post" asp-page-handler="Edit">
+        <input type="hidden" id="editBranchId" name="id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Parent Course *</label>
+            <select id="editBranchCourse" name="course_id" class="form-control" required>
+              @foreach (var c in Model.Courses)
+              {
+                <option value="@c.Id">@c.Code — @c.Name</option>
+              }
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Branch Code *</label>
+            <input type="text" id="editBranchCode" name="code" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Branch Name *</label>
+          <input type="text" id="editBranchName" name="name" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="editBranchDesc" name="description" class="form-control"></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

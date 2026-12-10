@@ -1,0 +1,162 @@
+@inject DatabaseService Db
+@{
+    var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    PortalUser? currentUser = int.TryParse(userIdStr, out var uid) ? Db.GetUserById(uid) : null;
+    var currentPath = Context.Request.Path.Value ?? "/";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@ViewData["Title"] — @ProjectMetadata.ProjectId</title>
+  <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+</head>
+<body>
+  <div class="demo-strip">
+    <strong>@ProjectMetadata.ProjectId Prototype (C# ASP.NET Core):</strong> Demonstration portal with sample curriculum data. Not an official AICTE portal or integration.
+  </div>
+
+  <div class="portal-shell">
+    <aside class="sidebar" id="portalSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">SIH</div>
+        <div class="brand-text">
+          <h2>Curriculum Portal</h2>
+          <span>Project ID: @ProjectMetadata.ProjectId</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">General</div>
+        <a href="/" class="nav-link @(currentPath == "/" ? "active" : "")">
+          <span class="nav-icon">&#127968;</span> Portal Home
+        </a>
+        <a href="/Curricula/Explore" class="nav-link @(currentPath.StartsWith("/Curricula", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+          <span class="nav-icon">&#128269;</span> Explore Curricula
+        </a>
+
+        @if (currentUser?.Role == "admin")
+        {
+          <div class="nav-section-label">Admin Workspace</div>
+          <a href="/Admin/Dashboard" class="nav-link @(currentPath.Equals("/Admin/Dashboard", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            <span class="nav-icon">&#128202;</span> Admin Dashboard
+          </a>
+          <a href="/Admin/Courses" class="nav-link @(currentPath.Equals("/Admin/Courses", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            <span class="nav-icon">&#127891;</span> Courses
+          </a>
+          <a href="/Admin/Branches" class="nav-link @(currentPath.Equals("/Admin/Branches", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            <span class="nav-icon">&#128209;</span> Branches
+          </a>
+          <a href="/Admin/Curricula" class="nav-link @(currentPath.StartsWith("/Admin/Curricula", StringComparison.OrdinalIgnoreCase) || currentPath.StartsWith("/Admin/ManageCurriculum", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            <span class="nav-icon">&#128218;</span> Model Curricula
+          </a>
+          <a href="/Admin/Institutes" class="nav-link @(currentPath.Equals("/Admin/Institutes", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            <span class="nav-icon">&#127979;</span> Institutes
+          </a>
+        }
+        else if (currentUser?.Role == "institute")
+        {
+          <div class="nav-section-label">Institute Workspace</div>
+          <a href="/Institute/Dashboard" class="nav-link @(currentPath.Equals("/Institute/Dashboard", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            <span class="nav-icon">&#128202;</span> Institute Dashboard
+          </a>
+          <a href="/Institute/Browse" class="nav-link @(currentPath.Equals("/Institute/Browse", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            <span class="nav-icon">&#128218;</span> Adopt Model Curricula
+          </a>
+        }
+        else
+        {
+          <div class="nav-section-label">Account</div>
+          <a href="/Auth/Login" class="nav-link">
+            <span class="nav-icon">&#128274;</span> Login
+          </a>
+          <a href="/Auth/Register" class="nav-link">
+            <span class="nav-icon">&#128221;</span> Register Institute
+          </a>
+        }
+      </nav>
+
+      <div class="sidebar-footer">
+        @if (currentUser != null)
+        {
+          <div class="user-mini-name">@currentUser.FullName</div>
+          <div class="user-mini-role">
+            @(currentUser.Role == "admin" ? "Administrator (Demo)" : (currentUser.InstituteCode ?? "Institute"))
+          </div>
+          <a href="/Auth/Logout" class="btn btn-outline-light btn-sm" style="width: 100%;">Sign Out</a>
+        }
+        else
+        {
+          <div class="user-mini-name">Guest Visitor</div>
+          <div class="user-mini-role">Public Read-Only View</div>
+          <a href="/Auth/Login" class="btn btn-white btn-sm" style="width: 100%;">Sign In</a>
+        }
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="sidebarToggle" aria-label="Toggle Menu">&#9776;</button>
+          <h1 class="topbar-title">@(ViewData["Heading"] ?? "Unified Model Curriculum Portal")</h1>
+        </div>
+        <div class="topbar-right">
+          @await RenderSectionAsync("TopbarActions", required: false)
+          <span class="badge badge-blue">@ProjectMetadata.ProjectId Demo</span>
+        </div>
+      </header>
+
+      <main class="page-content">
+        @if (TempData["FlashSuccess"] != null)
+        {
+          <div class="alert alert-success"><span>@TempData["FlashSuccess"]</span></div>
+        }
+        @if (TempData["FlashDanger"] != null)
+        {
+          <div class="alert alert-danger"><span>@TempData["FlashDanger"]</span></div>
+        }
+        @if (TempData["FlashWarning"] != null)
+        {
+          <div class="alert alert-warning"><span>@TempData["FlashWarning"]</span></div>
+        }
+        @if (TempData["FlashInfo"] != null)
+        {
+          <div class="alert alert-info"><span>@TempData["FlashInfo"]</span></div>
+        }
+
+        @RenderBody()
+      </main>
+
+      <footer class="portal-footer">
+        <div>
+          <strong>@ProjectMetadata.ProjectId:</strong> @ProjectMetadata.ProjectTitle
+        </div>
+        <div>
+          Team: @string.Join(", ", ProjectMetadata.TeamMembers) &bull; C# ASP.NET Core &bull; Prototype Demonstration Data
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Shared Subject Syllabus & Course Outcomes Modal -->
+  <div class="modal-backdrop" id="subjectDetailModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modalSubjTitle">Subject Details</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modalSubjMeta" class="badge badge-blue" style="margin-bottom: 14px;"></p>
+        <h4 style="margin: 0 0 8px; color: var(--blue-950);">Syllabus Modules</h4>
+        <div id="modalSubjSyllabus" class="syllabus-block"></div>
+        <h4 style="margin: 18px 0 6px; color: var(--blue-950);">Course Outcomes (COs)</h4>
+        <ul id="modalSubjCOs" class="co-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="~/js/main.js"></script>
+  @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

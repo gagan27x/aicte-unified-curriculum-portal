@@ -1,0 +1,152 @@
+@page "{id:int}"
+@model Sih1465Portal.Pages.Curricula.DetailModel
+@{
+    ViewData["Title"] = $"{Model.Curriculum.BranchName} — Model Curriculum";
+    ViewData["Heading"] = "Curriculum Viewer";
+}
+
+@section TopbarActions {
+  <a href="/curricula/@Model.Curriculum.Id/pdf" class="btn btn-primary btn-sm">Download PDF</a>
+  @if (User.IsInRole("admin"))
+  {
+    <a href="/Admin/ManageCurriculum/@Model.Curriculum.Id" class="btn btn-outline btn-sm">Manage Subjects</a>
+  }
+  else if (User.IsInRole("institute"))
+  {
+    <form method="post" asp-page-handler="Adopt" asp-route-id="@Model.Curriculum.Id" style="margin: 0;">
+      <button type="submit" class="btn btn-success btn-sm">Adopt &amp; Customize</button>
+    </form>
+  }
+}
+
+<div class="card">
+  <div class="card-body">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+          <span class="badge badge-blue">@Model.Curriculum.CourseCode &bull; @Model.Curriculum.BranchCode</span>
+          <span class="badge badge-green">@Model.Curriculum.Status</span>
+          <span class="badge badge-slate">AY @Model.Curriculum.AcademicYear &bull; v@Model.Curriculum.Version</span>
+        </div>
+        <h2 style="margin: 0 0 6px; color: var(--blue-950);">@Model.Curriculum.Title</h2>
+        <p style="margin: 0; color: var(--text-muted); max-width: 780px;">
+          @(Model.Curriculum.Overview ?? "Structured semester-wise demonstration curriculum.")
+        </p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="/curricula/@Model.Curriculum.Id/pdf" class="btn btn-primary">Download Curriculum PDF</a>
+        @if (User.IsInRole("institute"))
+        {
+          <form method="post" asp-page-handler="Adopt" asp-route-id="@Model.Curriculum.Id">
+            <button type="submit" class="btn btn-success">Adopt &amp; Customize</button>
+          </form>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Course Program</div>
+    <div class="stat-value" style="font-size: 1.3rem;">@Model.Curriculum.CourseCode</div>
+    <div class="stat-sub">@Model.Curriculum.CourseName</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Branch</div>
+    <div class="stat-value" style="font-size: 1.3rem;">@Model.Curriculum.BranchCode</div>
+    <div class="stat-sub">@Model.Curriculum.BranchName</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Subjects</div>
+    <div class="stat-value">@Model.TotalSubjects</div>
+    <div class="stat-sub">Across @Model.GroupedSubjects.Count active semesters</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Credits</div>
+    <div class="stat-value">@Model.TotalCredits.ToString("F1")</div>
+    <div class="stat-sub">Recommended: @Model.Curriculum.RecommendedCredits credits</div>
+  </div>
+</div>
+
+@if (Model.GroupedSubjects.Count > 0)
+{
+  <div class="sem-tabs">
+    <button type="button" class="sem-tab active" data-sem-tab="all">All Semesters</button>
+    @foreach (var sem in Model.GroupedSubjects.Keys)
+    {
+      <button type="button" class="sem-tab" data-sem-tab="@sem">
+        Semester @sem (@Model.SemCredits[sem].ToString("F1") Cr)
+      </button>
+    }
+  </div>
+
+  @foreach (var (sem, subjects) in Model.GroupedSubjects)
+  {
+    <div class="card" data-sem-section="@sem">
+      <div class="card-header">
+        <h3>Semester @sem</h3>
+        <span class="badge badge-blue">@subjects.Count Subjects &bull; @Model.SemCredits[sem].ToString("F1") Credits</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Subject Name</th>
+              <th>Category</th>
+              <th>L-T-P</th>
+              <th>Credits</th>
+              <th>Type</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var s in subjects)
+            {
+              <tr>
+                <td><strong>@s.SubjectCode</strong></td>
+                <td>@s.SubjectName</td>
+                <td><span class="badge badge-slate">@s.Category</span></td>
+                <td>@s.LectureHours-@s.TutorialHours-@s.PracticalHours</td>
+                <td><strong>@s.Credits.ToString("F1")</strong></td>
+                <td>
+                  @if (s.IsElective)
+                  {
+                    <span class="badge badge-amber">Elective</span>
+                  }
+                  else
+                  {
+                    <span class="badge badge-blue">Core</span>
+                  }
+                </td>
+                <td>
+                  <button type="button" class="btn btn-outline btn-sm"
+                          data-view-subject
+                          data-code="@s.SubjectCode"
+                          data-name="@s.SubjectName"
+                          data-semester="@s.Semester"
+                          data-category="@s.Category"
+                          data-ltp="@($"{s.LectureHours}-{s.TutorialHours}-{s.PracticalHours}")"
+                          data-credits="@s.Credits.ToString("F1")"
+                          data-syllabus="@s.Syllabus"
+                          data-outcomes="@s.CourseOutcomes">
+                    Syllabus &amp; COs
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}
+else
+{
+  <div class="card">
+    <div class="card-body" style="text-align: center; padding: 32px;">
+      <p style="margin: 0; color: var(--text-muted);">No subjects have been added to this curriculum yet.</p>
+    </div>
+  </div>
+}

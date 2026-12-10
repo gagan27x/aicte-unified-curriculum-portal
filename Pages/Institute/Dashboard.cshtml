@@ -1,0 +1,117 @@
+@page
+@model Sih1465Portal.Pages.Institute.DashboardModel
+@{
+    ViewData["Title"] = "Institute Dashboard";
+    ViewData["Heading"] = "Institute Dashboard";
+}
+
+@section TopbarActions {
+  <a href="/Institute/Browse" class="btn btn-primary btn-sm">+ Adopt Model Curriculum</a>
+}
+
+<div class="card">
+  <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <span class="badge badge-blue" style="margin-bottom: 6px;">@(Model.CurrentUser.InstituteCode ?? "INSTITUTE")</span>
+      <h2 style="margin: 0 0 4px; color: var(--blue-950);">@(Model.CurrentUser.InstituteName ?? Model.CurrentUser.FullName)</h2>
+      <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">
+        Coordinator: <strong>@Model.CurrentUser.FullName</strong>
+        @if (!string.IsNullOrWhiteSpace(Model.CurrentUser.City) || !string.IsNullOrWhiteSpace(Model.CurrentUser.State))
+        {
+          <span> &bull; @Model.CurrentUser.City@(!string.IsNullOrWhiteSpace(Model.CurrentUser.City) && !string.IsNullOrWhiteSpace(Model.CurrentUser.State) ? ", " : "")@Model.CurrentUser.State</span>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.CurrentUser.AffiliatedUniversity))
+        {
+          <span> &bull; Affiliated to @Model.CurrentUser.AffiliatedUniversity</span>
+        }
+      </p>
+    </div>
+    <a href="/Institute/Browse" class="btn btn-primary">Browse &amp; Adopt Models</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Adopted Curricula</div>
+    <div class="stat-value">@Model.AdoptedCount</div>
+    <div class="stat-sub">Customized for your institute</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Plans</div>
+    <div class="stat-value">@Model.ActiveCount</div>
+    <div class="stat-sub">Finalized &amp; active</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Customized Subjects</div>
+    <div class="stat-value">@Model.CustomizedSubjects</div>
+    <div class="stat-sub">Modified or newly added</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Available Models</div>
+    <div class="stat-value">@Model.AvailableModels</div>
+    <div class="stat-sub">Ready to adopt</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Your Institute's Customized Curricula</h3>
+    <a href="/Institute/Browse" class="btn btn-outline btn-sm">+ Adopt Another Model</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Customized Curriculum Title</th>
+          <th>Course / Branch</th>
+          <th>Year</th>
+          <th>Subjects (Modified)</th>
+          <th>Credits</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (Model.MyCurricula.Count > 0)
+        {
+          @foreach (var ic in Model.MyCurricula)
+          {
+            <tr>
+              <td>
+                <strong>@ic.CustomTitle</strong>
+                @if (!string.IsNullOrWhiteSpace(ic.BaseTitle))
+                {
+                  <div style="font-size: 0.78rem; color: var(--text-light);">Base: @ic.BaseTitle</div>
+                }
+              </td>
+              <td><span class="badge badge-blue">@ic.CourseCode &bull; @ic.BranchCode</span></td>
+              <td>@ic.AcademicYear</td>
+              <td>@ic.SubjectCount (@ic.CustomizedSubjects customized)</td>
+              <td><strong>@ic.TotalCredits.ToString("F1")</strong></td>
+              <td><span class="badge @(ic.Status == "Active" ? "badge-green" : "badge-amber")">@ic.Status</span></td>
+              <td>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <a href="/Institute/Customize/@ic.Id" class="btn btn-primary btn-sm">Customize</a>
+                  <a href="/institute/curricula/@ic.Id/pdf" class="btn btn-outline btn-sm">PDF</a>
+                  <form method="post" asp-page-handler="Delete" asp-route-id="@ic.Id"
+                        onsubmit="return confirm('Delete this customized curriculum?');" style="margin: 0;">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+        else
+        {
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 32px; color: var(--text-muted);">
+              You have not adopted any model curriculum yet.
+              <a href="/Institute/Browse"><strong>Browse Published Models</strong></a> to get started.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

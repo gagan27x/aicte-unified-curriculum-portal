@@ -1,0 +1,56 @@
+@page
+@model Sih1465Portal.Pages.Auth.LoginModel
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Login";
+}
+
+<div class="auth-wrapper">
+  <div class="auth-box">
+    <div style="text-align: center; margin-bottom: 20px;">
+      <span class="badge badge-blue" style="margin-bottom: 8px;">@ProjectMetadata.ProjectId Portal Access</span>
+      <h2 style="margin: 0 0 4px; color: var(--blue-950);">Sign In to Your Account</h2>
+      <p style="margin: 0; color: var(--text-muted); font-size: 0.88rem;">
+        Access the Administrator or Institute curriculum workspace.
+      </p>
+    </div>
+
+    <form method="post">
+      <div class="form-group">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" name="Email" value="@Model.Email" class="form-control" placeholder="name@institute.edu.in" required />
+      </div>
+
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" name="Password" class="form-control" placeholder="Enter password" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Sign In</button>
+    </form>
+
+    <div class="demo-cred-box">
+      <div style="font-weight: 700; color: var(--blue-950); margin-bottom: 8px;">
+        Demonstration Accounts (Click to Auto-Fill):
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span><strong>Admin:</strong> admin@sih1465-demo.edu.in / Admin@123</span>
+          <button type="button" class="btn btn-outline btn-sm"
+                  data-demo-email="admin@sih1465-demo.edu.in"
+                  data-demo-password="Admin@123">Fill Admin</button>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span><strong>Institute:</strong> institute@sih1465-demo.edu.in / Institute@123</span>
+          <button type="button" class="btn btn-outline btn-sm"
+                  data-demo-email="institute@sih1465-demo.edu.in"
+                  data-demo-password="Institute@123">Fill Institute</button>
+        </div>
+      </div>
+    </div>
+
+    <p style="text-align: center; margin: 18px 0 0; font-size: 0.88rem; color: var(--text-muted);">
+      New to the portal? <a href="/Auth/Register"><strong>Create an Account</strong></a>
+    </p>
+  </div>
+</div>

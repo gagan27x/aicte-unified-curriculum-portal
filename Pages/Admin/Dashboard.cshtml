@@ -1,0 +1,122 @@
+@page
+@model Sih1465Portal.Pages.Admin.DashboardModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Heading"] = "Administrator Dashboard";
+}
+
+@section TopbarActions {
+  <a href="/Admin/Curricula" class="btn btn-primary btn-sm">+ Manage Model Curricula</a>
+}
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Courses</div>
+    <div class="stat-value">@Model.Stats.Courses</div>
+    <div class="stat-sub">B.Tech, M.Tech, MCA, Diploma</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Branches</div>
+    <div class="stat-value">@Model.Stats.Branches</div>
+    <div class="stat-sub">CSE, ECE, EEE, ME, CE &amp; more</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Model Curricula</div>
+    <div class="stat-value">@Model.Stats.Curricula</div>
+    <div class="stat-sub">@Model.Stats.PublishedCurricula published</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Subjects</div>
+    <div class="stat-value">@Model.Stats.Subjects</div>
+    <div class="stat-sub">With syllabus &amp; COs</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Institutes</div>
+    <div class="stat-value">@Model.Stats.Institutes</div>
+    <div class="stat-sub">@Model.Stats.CustomCurricula customized plans</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3>Recent Model Curricula</h3>
+      <a href="/Admin/Curricula" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Course / Branch</th>
+            <th>Year</th>
+            <th>Subjects</th>
+            <th>Credits</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var mc in Model.RecentCurricula)
+          {
+            <tr>
+              <td>
+                <strong>@mc.CourseCode - @mc.BranchCode</strong><br />
+                <span style="font-size: 0.78rem; color: var(--text-light);">@mc.BranchName</span>
+              </td>
+              <td>@mc.AcademicYear</td>
+              <td>@mc.SubjectCount</td>
+              <td>@mc.TotalCredits.ToString("F1")</td>
+              <td>
+                <span class="badge @(mc.Status == "Published" ? "badge-green" : "badge-amber")">@mc.Status</span>
+              </td>
+              <td>
+                <a href="/Admin/ManageCurriculum/@mc.Id" class="btn btn-primary btn-sm">Manage</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Registered Institutes</h3>
+      <a href="/Admin/Institutes" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Institute</th>
+            <th>Location</th>
+            <th>Customized</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach (var inst in Model.RecentInstitutes)
+          {
+            <tr>
+              <td>
+                <strong>@inst.InstituteName</strong><br />
+                <span style="font-size: 0.78rem; color: var(--text-light);">@inst.InstituteCode &bull; @inst.Email</span>
+              </td>
+              <td>@(inst.City ?? "-"), @(inst.State ?? "-")</td>
+              <td><span class="badge badge-blue">@inst.AdoptedCount plans</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>Quick Administration Shortcuts</h3></div>
+  <div class="card-body" style="display: flex; gap: 12px; flex-wrap: wrap;">
+    <a href="/Admin/Courses" class="btn btn-outline">Manage Courses (B.Tech, M.Tech)</a>
+    <a href="/Admin/Branches" class="btn btn-outline">Manage Branches (CSE, ECE, ME, CE)</a>
+    <a href="/Admin/Curricula" class="btn btn-primary">Create New Model Curriculum</a>
+    <a href="/Curricula/Explore" class="btn btn-outline">Preview Public Explorer</a>
+  </div>
+</div>

@@ -1,0 +1,153 @@
+@page
+@model IndexModel
+@{
+    Layout = "_PublicLayout";
+    ViewData["Title"] = "Unified Model Curriculum Portal";
+}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="hero-pill">Smart India Hackathon &bull; Project ID: @ProjectMetadata.ProjectId &bull; Problem Statement: AICTE</span>
+      <h1>@ProjectMetadata.ProjectTitle</h1>
+      <p>
+        A centralized academic workspace enabling curriculum administrators to design structured,
+        semester-wise model curricula across courses and branches, while empowering institutes to adopt,
+        localize, and export PDF-ready syllabi effortlessly.
+      </p>
+      <div class="hero-actions">
+        <a href="/Curricula/Explore" class="btn btn-white">Explore Model Curricula</a>
+        <a href="/Auth/Login" class="btn btn-outline-light">Portal Login</a>
+        <a href="/Auth/Register" class="btn btn-outline-light">Register Institute</a>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <h3>Live Portal Overview (Demo Data)</h3>
+      <div class="hero-stat-grid">
+        <div class="hero-stat-item">
+          <div class="hero-stat-num">@Model.Stats.Courses</div>
+          <div class="hero-stat-lbl">Degree Programs</div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-num">@Model.Stats.Branches</div>
+          <div class="hero-stat-lbl">Academic Branches</div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-num">@Model.Stats.PublishedCurricula</div>
+          <div class="hero-stat-lbl">Published Curricula</div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-num">@Model.Stats.Subjects</div>
+          <div class="hero-stat-lbl">Subjects &amp; COs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Core Portal Capabilities</h2>
+        <p>Built for transparent curriculum standardization and flexible institute-level adaptation.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-body">
+          <span class="badge badge-blue" style="margin-bottom: 10px;">For Administrators</span>
+          <h3 style="margin: 0 0 8px; color: var(--blue-950);">Course, Branch &amp; Subject Governance</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+            Manage degree programs (B.Tech, M.Tech, MCA, Diploma), branches (CSE, ECE, EEE, ME, CE),
+            semester credit structures, L-T-P hours, unit-wise syllabi, and Course Outcomes.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <span class="badge badge-green" style="margin-bottom: 10px;">For Institutes</span>
+          <h3 style="margin: 0 0 8px; color: var(--blue-950);">Adopt &amp; Customize Model Plans</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+            Clone any published model curriculum into an isolated institute workspace, customize
+            electives, update credits or Course Outcomes, and track delta against the base model.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <span class="badge badge-amber" style="margin-bottom: 10px;">Search &amp; Export</span>
+          <h3 style="margin: 0 0 8px; color: var(--blue-950);">Instant Filtering &amp; PDF Generation</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+            Search curricula by course, branch, academic year, or subject code, inspect semester-wise
+            syllabi interactively, and download formatted PDF curriculum booklets in one click.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Featured Demonstration Curricula</h2>
+        <p>Sample curricula seeded in SQLite for prototype evaluation.</p>
+      </div>
+      <a href="/Curricula/Explore" class="btn btn-outline btn-sm">View All Curricula &rarr;</a>
+    </div>
+
+    <div class="grid-3">
+      @foreach (var mc in Model.FeaturedCurricula)
+      {
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-body">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span class="badge badge-blue">@mc.CourseCode &bull; @mc.BranchCode</span>
+              <span class="badge badge-slate">@mc.AcademicYear</span>
+            </div>
+            <h3 style="margin: 0 0 8px; font-size: 1rem; color: var(--blue-950);">@mc.BranchName</h3>
+            <p style="margin: 0 0 14px; font-size: 0.85rem; color: var(--text-muted);">
+              @(mc.Overview ?? mc.Title)
+            </p>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--text-light); margin-bottom: 14px;">
+              <span><strong>@mc.SubjectCount</strong> Subjects</span>
+              <span><strong>@mc.TotalCredits.ToString("F1")</strong> Credits</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <a href="/Curricula/Detail/@mc.Id" class="btn btn-primary btn-sm" style="flex: 1;">Inspect Curriculum</a>
+              <a href="/curricula/@mc.Id/pdf" class="btn btn-outline btn-sm">PDF</a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card" style="margin-bottom: 0;">
+      <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+        <div>
+          <span class="badge badge-blue" style="margin-bottom: 8px;">@ProjectMetadata.ProjectId Project Team</span>
+          <h3 style="margin: 0 0 6px; color: var(--blue-950);">Built for Smart India Hackathon (C# ASP.NET Core)</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+            <strong>Team Members:</strong> @string.Join(" • ", ProjectMetadata.TeamMembers)
+          </p>
+          <p style="margin: 6px 0 0; color: var(--text-light); font-size: 0.8rem;">
+            Disclaimer: This is an independent academic prototype created for @ProjectMetadata.ProjectId using demonstration data. It is not officially affiliated with or integrated into AICTE production systems.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <a href="/Auth/Login" class="btn btn-primary">Launch Portal</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

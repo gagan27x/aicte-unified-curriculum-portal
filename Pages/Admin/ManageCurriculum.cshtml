@@ -1,0 +1,275 @@
+@page "{id:int}"
+@model Sih1465Portal.Pages.Admin.ManageCurriculumModel
+@{
+    ViewData["Title"] = $"Manage Subjects — {Model.Curriculum.BranchCode}";
+    ViewData["Heading"] = "Semester-wise Curriculum & Subject Management";
+}
+
+@section TopbarActions {
+  <a href="/Curricula/Detail/@Model.Curriculum.Id" class="btn btn-outline btn-sm">Preview Public View</a>
+  <a href="/curricula/@Model.Curriculum.Id/pdf" class="btn btn-primary btn-sm">Download PDF</a>
+}
+
+<div class="card">
+  <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+        <span class="badge badge-blue">@Model.Curriculum.CourseCode &bull; @Model.Curriculum.BranchCode</span>
+        <span class="badge @(Model.Curriculum.Status == "Published" ? "badge-green" : "badge-amber")">@Model.Curriculum.Status</span>
+        <span class="badge badge-slate">AY @Model.Curriculum.AcademicYear &bull; v@Model.Curriculum.Version</span>
+      </div>
+      <h2 style="margin: 0 0 4px; color: var(--blue-950);">@Model.Curriculum.Title</h2>
+      <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">
+        Total Subjects: <strong>@Model.TotalSubjects</strong> &bull;
+        Total Credits: <strong>@Model.TotalCredits.ToString("F1")</strong> / @Model.Curriculum.RecommendedCredits recommended
+      </p>
+    </div>
+    <a href="/Admin/Curricula" class="btn btn-outline btn-sm">&larr; Back to All Curricula</a>
+  </div>
+</div>
+
+<!-- Add Subject Form -->
+<div class="card">
+  <div class="card-header"><h3>Add Subject to Semester</h3></div>
+  <div class="card-body">
+    <form method="post" asp-page-handler="AddSubject" asp-route-id="@Model.Curriculum.Id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Semester *</label>
+          <select name="semester" class="form-control" required>
+            @for (var semNum = 1; semNum <= Model.Curriculum.TotalSemesters; semNum++)
+            {
+              <option value="@semNum" selected="@(Model.sem == semNum)">Semester @semNum</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Subject Code *</label>
+          <input type="text" name="subject_code" class="form-control" placeholder="e.g. PCC-CS301" required />
+        </div>
+        <div class="form-group">
+          <label>Subject Name *</label>
+          <input type="text" name="subject_name" class="form-control" placeholder="e.g. Data Structures & Algorithms" required />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category" class="form-control">
+            <option value="PCC">PCC (Program Core)</option>
+            <option value="PEC">PEC (Program Elective)</option>
+            <option value="OEC">OEC (Open Elective)</option>
+            <option value="BSC">BSC (Basic Science)</option>
+            <option value="ESC">ESC (Engineering Science)</option>
+            <option value="HSMC">HSMC (Humanities &amp; Mgmt)</option>
+            <option value="PROJ">PROJ (Project / Internship)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Lecture (L)</label>
+          <input type="number" name="lecture_hours" class="form-control" value="3" min="0" max="10" required />
+        </div>
+        <div class="form-group">
+          <label>Tutorial (T)</label>
+          <input type="number" name="tutorial_hours" class="form-control" value="0" min="0" max="10" required />
+        </div>
+        <div class="form-group">
+          <label>Practical (P)</label>
+          <input type="number" name="practical_hours" class="form-control" value="2" min="0" max="32" required />
+        </div>
+        <div class="form-group">
+          <label>Credits *</label>
+          <input type="number" step="0.5" name="credits" class="form-control" value="4.0" min="0.5" max="24" required />
+        </div>
+        <div class="form-group" style="display: flex; align-items: flex-end; padding-bottom: 10px;">
+          <label style="display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer;">
+            <input type="checkbox" name="is_elective" value="true" /> Mark as Elective Subject
+          </label>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Syllabus Modules (Unit-wise) *</label>
+          <textarea name="syllabus" class="form-control" rows="4" placeholder="Unit 1: ...&#10;Unit 2: ...&#10;Unit 3: ..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Course Outcomes (One CO per line) *</label>
+          <textarea name="course_outcomes" class="form-control" rows="4" placeholder="CO1: Explain ...&#10;CO2: Design ...&#10;CO3: Evaluate ..." required></textarea>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">+ Add Subject to Curriculum</button>
+    </form>
+  </div>
+</div>
+
+@if (Model.GroupedSubjects.Count > 0)
+{
+  <div class="sem-tabs">
+    <button type="button" class="sem-tab @(Model.sem == null ? "active" : "")" data-sem-tab="all">All Semesters</button>
+    @foreach (var sKey in Model.GroupedSubjects.Keys)
+    {
+      <button type="button" class="sem-tab @(Model.sem == sKey ? "active" : "")" data-sem-tab="@sKey">
+        Semester @sKey (@Model.SemCredits[sKey].ToString("F1") Cr)
+      </button>
+    }
+  </div>
+
+  @foreach (var (sKey, subjects) in Model.GroupedSubjects)
+  {
+    <div class="card" data-sem-section="@sKey" style="@(Model.sem.HasValue && Model.sem != sKey ? "display:none;" : "")">
+      <div class="card-header">
+        <h3>Semester @sKey</h3>
+        <span class="badge badge-blue">@subjects.Count Subjects &bull; @Model.SemCredits[sKey].ToString("F1") Credits</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Subject Name</th>
+              <th>Category</th>
+              <th>L-T-P</th>
+              <th>Credits</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var s in subjects)
+            {
+              <tr>
+                <td><strong>@s.SubjectCode</strong></td>
+                <td>
+                  @s.SubjectName
+                  @if (s.IsElective)
+                  {
+                    <span class="badge badge-amber" style="margin-left: 6px;">Elective</span>
+                  }
+                </td>
+                <td><span class="badge badge-slate">@s.Category</span></td>
+                <td>@s.LectureHours-@s.TutorialHours-@s.PracticalHours</td>
+                <td><strong>@s.Credits.ToString("F1")</strong></td>
+                <td>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-outline btn-sm"
+                            data-view-subject
+                            data-code="@s.SubjectCode"
+                            data-name="@s.SubjectName"
+                            data-semester="@s.Semester"
+                            data-category="@s.Category"
+                            data-ltp="@($"{s.LectureHours}-{s.TutorialHours}-{s.PracticalHours}")"
+                            data-credits="@s.Credits.ToString("F1")"
+                            data-syllabus="@s.Syllabus"
+                            data-outcomes="@s.CourseOutcomes">
+                      View
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm"
+                            onclick='openEditSubjectModal({
+                              id: @s.Id,
+                              semester: @s.Semester,
+                              code: @Html.Raw(JsonSerializer.Serialize(s.SubjectCode)),
+                              name: @Html.Raw(JsonSerializer.Serialize(s.SubjectName)),
+                              category: @Html.Raw(JsonSerializer.Serialize(s.Category)),
+                              l: @s.LectureHours,
+                              t: @s.TutorialHours,
+                              p: @s.PracticalHours,
+                              credits: @s.Credits.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                              elective: @(s.IsElective ? "true" : "false"),
+                              syllabus: @Html.Raw(JsonSerializer.Serialize(s.Syllabus)),
+                              outcomes: @Html.Raw(JsonSerializer.Serialize(s.CourseOutcomes))
+                            })'>
+                      Edit
+                    </button>
+                    <form method="post" asp-page-handler="DeleteSubject" asp-route-id="@Model.Curriculum.Id"
+                          onsubmit="return confirm('Remove this subject?');" style="margin: 0;">
+                      <input type="hidden" name="subject_id" value="@s.Id" />
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}
+
+<!-- Edit Subject Modal -->
+<div class="modal-backdrop" id="editSubjectModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3>Edit Subject</h3>
+      <button type="button" class="modal-close" data-close-modal>&times;</button>
+    </div>
+    <div class="modal-body">
+      <form method="post" asp-page-handler="EditSubject" asp-route-id="@Model.Curriculum.Id">
+        <input type="hidden" id="editSubjId" name="subject_id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Semester *</label>
+            <input type="number" id="editSubjSemester" name="semester" class="form-control" min="1" max="12" required />
+          </div>
+          <div class="form-group">
+            <label>Subject Code *</label>
+            <input type="text" id="editSubjCode" name="subject_code" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Subject Name *</label>
+            <input type="text" id="editSubjName" name="subject_name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="editSubjCategory" name="category" class="form-control">
+              <option value="PCC">PCC</option>
+              <option value="PEC">PEC</option>
+              <option value="OEC">OEC</option>
+              <option value="BSC">BSC</option>
+              <option value="ESC">ESC</option>
+              <option value="HSMC">HSMC</option>
+              <option value="PROJ">PROJ</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>L</label>
+            <input type="number" id="editSubjL" name="lecture_hours" class="form-control" min="0" required />
+          </div>
+          <div class="form-group">
+            <label>T</label>
+            <input type="number" id="editSubjT" name="tutorial_hours" class="form-control" min="0" required />
+          </div>
+          <div class="form-group">
+            <label>P</label>
+            <input type="number" id="editSubjP" name="practical_hours" class="form-control" min="0" required />
+          </div>
+          <div class="form-group">
+            <label>Credits *</label>
+            <input type="number" step="0.5" id="editSubjCredits" name="credits" class="form-control" min="0.5" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="editSubjElective" name="is_elective" value="true" /> Elective Subject
+          </label>
+        </div>
+        <div class="form-group">
+          <label>Syllabus Modules *</label>
+          <textarea id="editSubjSyllabus" name="syllabus" class="form-control" rows="4" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Course Outcomes *</label>
+          <textarea id="editSubjCOs" name="course_outcomes" class="form-control" rows="4" required></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

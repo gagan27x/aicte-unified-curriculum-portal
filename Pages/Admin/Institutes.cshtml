@@ -1,0 +1,85 @@
+@page
+@model Sih1465Portal.Pages.Admin.InstitutesModel
+@{
+    ViewData["Title"] = "Institutes";
+    ViewData["Heading"] = "Registered Institutes & Customizations";
+}
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" class="form-control" placeholder="Search institutes by name, code, city, or state..." value="@Model.q" />
+  <button type="submit" class="btn btn-primary">Search</button>
+  @if (!string.IsNullOrWhiteSpace(Model.q))
+  {
+    <a href="/Admin/Institutes" class="btn btn-outline">Reset</a>
+  }
+</form>
+
+<div class="card">
+  <div class="card-header"><h3>Registered Institutes (@Model.Institutes.Count)</h3></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Institute Name</th>
+          <th>Coordinator</th>
+          <th>Location</th>
+          <th>Affiliated University</th>
+          <th>Customized Plans</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var inst in Model.Institutes)
+        {
+          <tr>
+            <td><strong>@(inst.InstituteCode ?? "-")</strong></td>
+            <td><strong>@(inst.InstituteName ?? "-")</strong></td>
+            <td>
+              @inst.FullName<br />
+              <span style="font-size: 0.78rem; color: var(--text-light);">@inst.Email</span>
+            </td>
+            <td>@(inst.City ?? "-"), @(inst.State ?? "-")</td>
+            <td>@(inst.AffiliatedUniversity ?? "-")</td>
+            <td><span class="badge badge-blue">@inst.AdoptedCount</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>Institute Customized Curricula (@Model.CustomPlans.Count)</h3></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Institute</th>
+          <th>Customized Curriculum</th>
+          <th>Course / Branch</th>
+          <th>Subjects (Modified)</th>
+          <th>Total Credits</th>
+          <th>Status</th>
+          <th>Export</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var cp in Model.CustomPlans)
+        {
+          <tr>
+            <td>
+              <strong>@cp.InstituteName</strong><br />
+              <span style="font-size: 0.78rem; color: var(--text-light);">@cp.InstituteCode</span>
+            </td>
+            <td><strong>@cp.CustomTitle</strong></td>
+            <td><span class="badge badge-blue">@cp.CourseCode &bull; @cp.BranchCode</span></td>
+            <td>@cp.SubjectCount (@cp.CustomizedSubjects modified)</td>
+            <td>@cp.TotalCredits.ToString("F1")</td>
+            <td><span class="badge @(cp.Status == "Active" ? "badge-green" : "badge-amber")">@cp.Status</span></td>
+            <td><a href="/institute/curricula/@cp.Id/pdf" class="btn btn-outline btn-sm">PDF</a></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

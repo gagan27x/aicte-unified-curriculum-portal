@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@ViewData["Title"] — @ProjectMetadata.ProjectId</title>
+  <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+</head>
+<body>
+  <div class="demo-strip">
+    <strong>@ProjectMetadata.ProjectId Smart India Hackathon Prototype (C# ASP.NET Core):</strong> All curricula and institute profiles shown are sample demonstration data (not an official AICTE portal).
+  </div>
+
+  <header class="public-nav">
+    <a href="/" class="public-brand">
+      <span class="brand-mark">SIH</span>
+      <span>Unified Model Curriculum Portal</span>
+    </a>
+
+    <nav class="public-links">
+      <a href="/Curricula/Explore" class="nav-text-link">Explore Curricula</a>
+      @if (User.Identity?.IsAuthenticated == true)
+      {
+        if (User.IsInRole("admin"))
+        {
+          <a href="/Admin/Dashboard" class="btn btn-primary btn-sm">Admin Dashboard</a>
+        }
+        else
+        {
+          <a href="/Institute/Dashboard" class="btn btn-primary btn-sm">Institute Dashboard</a>
+        }
+        <a href="/Auth/Logout" class="btn btn-outline btn-sm">Sign Out</a>
+      }
+      else
+      {
+        <a href="/Auth/Login" class="btn btn-outline btn-sm">Sign In</a>
+        <a href="/Auth/Register" class="btn btn-primary btn-sm">Register</a>
+      }
+    </nav>
+  </header>
+
+  <div class="container" style="padding: 16px 20px 0;">
+    @if (TempData["FlashSuccess"] != null)
+    {
+      <div class="alert alert-success"><span>@TempData["FlashSuccess"]</span></div>
+    }
+    @if (TempData["FlashDanger"] != null)
+    {
+      <div class="alert alert-danger"><span>@TempData["FlashDanger"]</span></div>
+    }
+    @if (TempData["FlashWarning"] != null)
+    {
+      <div class="alert alert-warning"><span>@TempData["FlashWarning"]</span></div>
+    }
+    @if (TempData["FlashInfo"] != null)
+    {
+      <div class="alert alert-info"><span>@TempData["FlashInfo"]</span></div>
+    }
+  </div>
+
+  @RenderBody()
+
+  <footer class="portal-footer" style="padding: 20px 32px;">
+    <div class="container" style="width: 100%; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <strong>Project @ProjectMetadata.ProjectId:</strong> @ProjectMetadata.ProjectTitle
+      </div>
+      <div>
+        <strong>Team:</strong> @string.Join(", ", ProjectMetadata.TeamMembers)
+      </div>
+    </div>
+  </footer>
+
+  <script src="~/js/main.js"></script>
+</body>
+</html>

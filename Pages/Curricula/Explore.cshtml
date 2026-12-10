@@ -1,0 +1,82 @@
+@page
+@model Sih1465Portal.Pages.Curricula.ExploreModel
+@{
+    ViewData["Title"] = "Explore Curricula";
+    ViewData["Heading"] = "Explore Model Curricula";
+}
+
+<form method="get" action="/Curricula/Explore" class="filter-bar">
+  <input type="text" name="q" class="form-control"
+         placeholder="Search by curriculum, branch, subject code or name..."
+         value="@Model.q" />
+
+  <select name="course_id" class="form-control" data-course-select="filterBranchSelect">
+    <option value="">All Courses</option>
+    @foreach (var c in Model.Courses)
+    {
+      <option value="@c.Id" selected="@(Model.course_id == c.Id)">@c.Code — @c.Name</option>
+    }
+  </select>
+
+  <select name="branch_id" id="filterBranchSelect" class="form-control" data-has-all-option="true">
+    <option value="">All Branches</option>
+    @foreach (var b in Model.Branches)
+    {
+      <option value="@b.Id" selected="@(Model.branch_id == b.Id)">@b.Name (@b.Code)</option>
+    }
+  </select>
+
+  <select name="academic_year" class="form-control">
+    <option value="">All Academic Years</option>
+    @foreach (var yr in Model.Years)
+    {
+      <option value="@yr" selected="@(Model.academic_year == yr)">@yr</option>
+    }
+  </select>
+
+  <button type="submit" class="btn btn-primary">Search &amp; Filter</button>
+  @if (!string.IsNullOrWhiteSpace(Model.q) || Model.course_id.HasValue || Model.branch_id.HasValue || !string.IsNullOrWhiteSpace(Model.academic_year))
+  {
+    <a href="/Curricula/Explore" class="btn btn-outline">Reset</a>
+  }
+</form>
+
+@if (Model.Curricula.Count > 0)
+{
+  <div class="grid-3">
+    @foreach (var mc in Model.Curricula)
+    {
+      <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column;">
+        <div class="card-header">
+          <span class="badge badge-blue">@mc.CourseCode &bull; @mc.BranchCode</span>
+          <span class="badge badge-green">@mc.AcademicYear</span>
+        </div>
+        <div class="card-body" style="flex: 1; display: flex; flex-direction: column;">
+          <h3 style="margin: 0 0 6px; font-size: 1rem; color: var(--blue-950);">@mc.Title</h3>
+          <p style="margin: 0 0 12px; font-size: 0.84rem; color: var(--text-muted); flex: 1;">
+            @(mc.Overview ?? "Structured semester-wise curriculum.")
+          </p>
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-light); padding: 10px 0; border-top: 1px solid var(--border); margin-bottom: 12px;">
+            <span><strong>@mc.TotalSemesters</strong> Semesters</span>
+            <span><strong>@mc.SubjectCount</strong> Subjects</span>
+            <span><strong>@mc.TotalCredits.ToString("F1")</strong> Credits</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a href="/Curricula/Detail/@mc.Id" class="btn btn-primary btn-sm" style="flex: 1;">View Syllabus</a>
+            <a href="/curricula/@mc.Id/pdf" class="btn btn-outline btn-sm">Download PDF</a>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}
+else
+{
+  <div class="card">
+    <div class="card-body" style="text-align: center; padding: 40px 20px;">
+      <h3 style="margin: 0 0 6px; color: var(--blue-950);">No Matching Curricula Found</h3>
+      <p style="margin: 0 0 14px; color: var(--text-muted);">Try adjusting your search keywords or clearing the filters.</p>
+      <a href="/Curricula/Explore" class="btn btn-primary btn-sm">Show All Published Curricula</a>
+    </div>
+  </div>
+}
