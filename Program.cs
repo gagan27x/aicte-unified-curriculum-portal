@@ -4,8 +4,7 @@ using Sih1465Portal.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var dbPath = builder.Configuration["DatabasePath"]
-    ?? Path.Combine(builder.Environment.ContentRootPath, "curriculum_portal.db");
+var dbPath = ResolveDatabasePath(builder.Configuration, builder.Environment.ContentRootPath);
 
 builder.Services.AddSingleton(new DatabaseService(dbPath));
 builder.Services.AddSingleton<PdfGeneratorService>();
@@ -32,7 +31,19 @@ builder.Services.AddRazorPages(options =>
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
 {
-    builder.WebHost.UseUrls("http://127.0.0.1:5000");
+    var port = Environment.GetEnvironmentVariable("PORT");
+    if (!string.IsNullOrEmpty(port))
+    {
+        builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+    }
+    else if (string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase))
+    {
+        builder.WebHost.UseUrls("http://0.0.0.0:80");
+    }
+    else
+    {
+        builder.WebHost.UseUrls("http://127.0.0.1:5000");
+    }
 }
 
 var app = builder.Build();
@@ -124,3 +135,40 @@ app.MapGet("/institute/curricula/{id:int}/pdf", (int id, HttpContext ctx, Databa
 app.MapRazorPages();
 
 app.Run();
+
+static string ResolveDatabasePath(IConfiguration configuration, string contentRootPath)
+{
+    var configuredPath = configuration["DatabasePath"];
+    if (!string.IsNullOrEmpty(configuredPath))
+    {
+        return configuredPath;
+    }
+
+    var localDbPath = Path.Combine(contentRootPath, "curriculum_portal.db");
+    if (IsDirectoryWritable(contentRootPath))
+    {
+        return localDbPath;
+    }
+
+    // Fallback to writable temp storage in read-only container environments (e.g., Vercel)
+    var tempDbPath = Path.Combine(Path.GetTempPath(), "curriculum_portal.db");
+    if (!File.Exists(tempDbPath) && File.Exists(localDbPath))
+    {
+        File.Copy(localDbPath, tempDbPath);
+    }
+    return tempDbPath;
+}
+
+static bool IsDirectoryWritable(string dirPath)
+{
+    try
+    {
+        var testFile = Path.Combine(dirPath, $".write_test_{Guid.NewGuid():N}");
+        using (File.Create(testFile, 1, FileOptions.DeleteOnClose)) { }
+        return true;
+    }
+    catch
+    {
+        return false;
+    }
+}
